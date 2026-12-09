@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+jwt_out/
+scan_out/
+.pytest_cache/
+*.egg-info/
+.venv/
+attacker/

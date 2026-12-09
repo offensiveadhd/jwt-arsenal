@@ -1,0 +1,16 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "jwt-arsenal",
+  "description": "Generate, test and report JWT attacks from one captured token, with a Burp/reburp bridge and a vulnerable lab.",
+  "owner": {
+    "name": "TikoTikTok"
+  },
+  "plugins": [
+    {
+      "name": "jwt-arsenal",
+      "description": "One JWT in, every attack out: alg:none, weak secret, RS/HS confusion, psychic signature, jwk/jku/x5u/x5c injection, kid traversal/SQLi/cmdi, parser tricks, lifecycle and claim tampering. Fires them at a target, drives Burp via reburp, ships a vulnerable lab and a lets graph.",
+      "source": "./",
+      "category": "security"
+    }
+  ]
+}
