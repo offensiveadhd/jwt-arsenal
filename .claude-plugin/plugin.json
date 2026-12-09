@@ -1,0 +1,9 @@
+{
+  "name": "jwt-arsenal",
+  "version": "0.1.0",
+  "description": "Turn one captured JWT into every attack variant, test them against a target, and drive Burp through reburp. A generator, an active scanner, a deliberately vulnerable lab, and the lets attack-map graph.",
+  "author": {
+    "name": "TikoTikTok",
+    "url": "https://github.com/TikoTikTok"
+  }
+}
