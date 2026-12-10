@@ -1,13 +1,10 @@
-# Deploy runbook
-
-The repo stays private until you decide to publish. This is the build-ready checklist
-and the publish steps for when you give the go.
+# Maintainer runbook
 
 ## Verify locally
 
 ```bash
 pip install cryptography pytest
-python -m pytest -q                       # 22 tests: lab, generator, scanner end-to-end, reburp
+python -m pytest -q                       # lab, generator, scanner end-to-end, reburp
 python lab/jwt_lab.py --self-test         # lab sanity, exits 0
 ```
 
@@ -24,26 +21,15 @@ cat scan_out/scan_report.json            # vulnerable_classes should include "no
 
 - Claude Code: copy `skills/jwt-arsenal/` into `~/.claude/skills/`, or add the plugin
   marketplace (`.claude-plugin/marketplace.json`, `"source": "./"`).
-- Hermes: `hermes skills install TikoTikTok/jwt-arsenal/skills/jwt-arsenal`
+- Hermes: `hermes skills install offensiveadhd/jwt-arsenal/skills/jwt-arsenal`
   (and `-p <profile>` for a delegation profile).
 - Any agent: `npx skills add offensiveadhd/jwt-arsenal`.
 
-## Publish to offensiveadhd (on your go)
+## Engagement data
 
-```bash
-cd C:/Users/tiko/proj/jwt-arsenal
-git add -A && git commit -m "jwt-arsenal: generator, scanner, reburp bridge, lab, graph"
-gh repo create offensiveadhd/jwt-arsenal --private --source=. --remote=origin --push
-```
-
-Keep it private until launch. When you want it public:
-
-```bash
-gh repo edit offensiveadhd/jwt-arsenal --visibility public
-```
-
-Optional: add it to a marketplace index and announce it the way the other
-offensiveadhd skills ship.
+Run scans against real targets outside this clone, or keep the default output folders.
+`jwt_out/`, `jwt_scan_out/`, `scan_out/` and `attacker/` are git-ignored because they hold the
+captured token, the target URL and attacker private keys.
 
 ## reburp
 

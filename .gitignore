@@ -1,8 +1,15 @@
 __pycache__/
 *.pyc
-jwt_out/
-scan_out/
 .pytest_cache/
 *.egg-info/
 .venv/
+
+# tool output: holds captured tokens, target URLs and attacker private keys
+jwt_out/
+jwt_scan_out/
+scan_out/
 attacker/
+payloads.txt
+payloads.json
+scan_report.json
+*.pem
