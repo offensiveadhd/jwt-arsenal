@@ -167,7 +167,7 @@ the README SVG from the board with `python tools/render_graph_svg.py`.
 cp -r skills/jwt-arsenal ~/.claude/skills/
 
 # Hermes Agent
-hermes skills install TikoTikTok/jwt-arsenal/skills/jwt-arsenal
+hermes skills install offensiveadhd/jwt-arsenal/skills/jwt-arsenal
 
 # any agent
 npx skills add offensiveadhd/jwt-arsenal

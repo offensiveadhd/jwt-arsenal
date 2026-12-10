@@ -48,7 +48,7 @@ except Exception:  # pragma: no cover - module absent or broken
 
 DEFAULT_REBURP = "http://127.0.0.1:9090"
 
-# generator category -> canonical attack class key (see BUILD_CONTRACT)
+# generator category -> canonical attack class key
 CLASS_OF = {
     "baseline": "control", "signature": "sig", "alg-none": "none", "weak-secret": "weak",
     "known-secret": "weak", "alg-confusion": "confusion", "psychic-sig": "psychic",
