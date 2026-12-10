@@ -5,8 +5,7 @@
 **One captured JWT in. Every attack out.**
 
 A payload generator, an active scanner that names the vulnerable classes, a Burp bridge over
-[reburp](skills/jwt-arsenal/references/reburp.md), a deliberately vulnerable lab, and the
-attack map as a [lets](https://github.com/offensiveadhd/lets) graph.
+[reburp](skills/jwt-arsenal/references/reburp.md), and a deliberately vulnerable lab.
 
 [![tests](https://github.com/offensiveadhd/jwt-arsenal/actions/workflows/test.yml/badge.svg)](https://github.com/offensiveadhd/jwt-arsenal/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
