@@ -4,22 +4,22 @@
 
 **One captured JWT in. Every attack out.**
 
-A payload generator, an active scanner that names the vulnerable classes, a Burp bridge over
-[reburp](skills/jwt-arsenal/references/reburp.md), and a deliberately vulnerable lab.
+A payload generator, an active scanner that names the vulnerable classes, and a deliberately
+vulnerable lab to prove them on.
 
 [![tests](https://github.com/offensiveadhd/jwt-arsenal/actions/workflows/test.yml/badge.svg)](https://github.com/offensiveadhd/jwt-arsenal/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 ![python 3.12+](https://img.shields.io/badge/python-3.12%2B-6bf0ff.svg)
-![drives Burp via reburp](https://img.shields.io/badge/Burp-via%20reburp-ff6633.svg)
+[![optional: Burp via reburp](https://img.shields.io/badge/Burp-via%20reburp-ff6633.svg)](#optional-route-it-through-burp)
 ![attack classes: 12](https://img.shields.io/badge/attack%20classes-12-ff5c8a.svg)
 
 <img src="docs/graph/attack-map.svg" alt="JWT Arsenal attack map: recon, forge and test, ten attack classes, accepted?, re-forge, claim tampering, report" width="920">
 
 </div>
 
-Point it at a token and it forges every known JWT attack, fires them at the target, tells you
-which classes the server accepts, and keeps every forged request in Burp. The whole thing is
-verifiable offline against the bundled lab, so you can learn it and trust it before you point
+Point it at a token and it forges every known JWT attack, fires them at the target and tells you
+which classes the server accepts. It needs Python and one package, nothing else. The whole thing
+is verifiable offline against the bundled lab, so you can learn it and trust it before you point
 it at anything real.
 
 > **Authorized testing only.** Use this against systems you own or have written permission to
@@ -48,7 +48,7 @@ python skills/jwt-arsenal/scripts/jwt_scan.py \
 
 Run it against `/secure/me` instead and it reports nothing: zero false positives by design.
 
-## The three tools
+## The two tools
 
 ### 1. Generate (`jwt_payloads.py`)
 
@@ -80,14 +80,8 @@ python skills/jwt-arsenal/scripts/jwt_scan.py --token "<JWT>" --url https://targ
 `ESCALATE` means a forged token was accepted **and** the response shows more privilege (an admin
 field, a changed identity). The report lists the vulnerable classes and the token for each.
 
-### 3. Through Burp (`jwt_reburp.py` + `--via-reburp`)
-
-```bash
-python skills/jwt-arsenal/scripts/jwt_reburp.py pull           # JWTs from Burp proxy history
-python skills/jwt-arsenal/scripts/jwt_scan.py --token "<JWT>" --url https://target/api/me --via-reburp
-```
-
-See [the reburp section](#drive-burp-through-reburp).
+Both tools talk plain HTTP on their own. If you work in Burp, there is an
+[optional bridge](#optional-route-it-through-burp).
 
 ## The 12 attack classes
 
@@ -111,25 +105,27 @@ Everything on the map, with the lab app that proves each one.
 Every payload string, the key-location cheat sheet, the hashcat lines and the full CVE map are in
 [`references/payloads.md`](skills/jwt-arsenal/references/payloads.md).
 
-## Drive Burp through reburp
+## Optional: route it through Burp
 
-[reburp](https://github.com/forefy/reburp) is a Burp Suite extension that exposes Burp's Montoya
-API as a local REST server on `127.0.0.1:9090`. With it loaded, JWT Arsenal works **headless
-through Burp**: no desktop automation, every action is a JSON call, and every forged token lands
-in Burp history and Repeater where you can keep testing it by hand.
+Nothing above needs Burp. If you already work in it, `jwt_reburp.py` and the scanner's
+`--via-reburp` flag send the same traffic through
+[reburp](https://github.com/forefy/reburp), a Burp Suite extension that exposes Burp's Montoya
+API as a local REST server on `127.0.0.1:9090`.
 
-- **Pull tokens straight from your proxy history** instead of copy-pasting:
-  `jwt_reburp.py pull`.
-- **Send forged tokens through Burp** with `jwt_scan.py --via-reburp`, so the whole attack is
-  logged, repeatable and reviewable in the tool you already trust.
-- **Blind `jku` / `kid` / SSRF** tests use Burp Collaborator through
-  `jwt_reburp.py oast` (Burp Pro).
-- **Hand the winning token to the human** in a Repeater tab with
-  `jwt_reburp.send_to_repeater`.
+```bash
+python skills/jwt-arsenal/scripts/jwt_reburp.py pull           # JWTs from Burp proxy history
+python skills/jwt-arsenal/scripts/jwt_scan.py --token "<JWT>" --url https://target/api/me --via-reburp
+```
 
-If reburp is not running, `--via-reburp` prints a note and falls back to plain HTTP, so nothing
-breaks. Install: load `reburp.jar` into Burp (Extensions tab); it starts on port 9090. Details and
-the exact routes used are in [`references/reburp.md`](skills/jwt-arsenal/references/reburp.md).
+- `jwt_reburp.py pull` lists the tokens in your proxy history.
+- `jwt_scan.py --via-reburp` puts every forged request in Burp history.
+- `jwt_reburp.py oast` gets a Burp Collaborator payload for blind `jku` / `kid` / SSRF tests
+  (Burp Pro).
+- `jwt_reburp.send_to_repeater` opens the winning token in a Repeater tab.
+
+Without reburp running, `--via-reburp` prints a note and falls back to plain HTTP. Install: load
+`reburp.jar` into Burp (Extensions tab); it starts on port 9090. The routes used are in
+[`references/reburp.md`](skills/jwt-arsenal/references/reburp.md).
 
 > reburp binds loopback only but is **unauthenticated**: anything that can reach `localhost:9090`
 > can drive Burp. Run it on a trusted workstation.
@@ -179,7 +175,7 @@ Or add the plugin marketplace (`.claude-plugin/marketplace.json`, `"source": "./
 
 ```bash
 pip install cryptography pytest
-python -m pytest -q      # lab, generator, scanner end-to-end, reburp bridge
+python -m pytest -q      # lab, generator, scanner end-to-end, Burp bridge
 ```
 
 The end-to-end suite runs the real scanner against every vulnerable lab app and asserts the
@@ -192,9 +188,9 @@ skills/jwt-arsenal/
   SKILL.md                 the workflow for an agent
   scripts/jwt_payloads.py  generator
   scripts/jwt_scan.py      active scanner
-  scripts/jwt_reburp.py    Burp bridge
+  scripts/jwt_reburp.py    optional Burp bridge
   references/payloads.md   human cheat sheet (14 sections, CVE map)
-  references/reburp.md     reburp routes and threat note
+  references/reburp.md     reburp routes and threat note (optional)
 lab/jwt_lab.py             the vulnerable lab
 tests/                     the self-validating suite
 tools/render_graph_svg.py  board JSON -> README SVG

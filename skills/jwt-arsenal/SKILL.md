@@ -1,6 +1,6 @@
 ---
 name: jwt-arsenal
-description: Turn one captured JWT into every attack variant, fire them at a target, and drive Burp through reburp. A payload generator, an active scanner that names the vulnerable attack classes, a Burp/reburp bridge, a deliberately vulnerable lab, and a human cheat sheet. Use for any JSON Web Token / JWT / bearer-token security testing: "forge a jwt", "test this jwt", "jwt alg none", "algorithm confusion", "RS256 to HS256", "kid injection", "jku / jwks / jwk header", "crack the jwt secret", "jwt_tool", "is this bearer token forgeable", "privilege escalation via jwt", "scan this token", "jwt through Burp / reburp". Authorized testing only.
+description: Turn one captured JWT into every attack variant and fire them at a target. A payload generator, an active scanner that names the vulnerable attack classes, a deliberately vulnerable lab, a human cheat sheet, and an optional Burp bridge (reburp). Use for any JSON Web Token / JWT / bearer-token security testing: "forge a jwt", "test this jwt", "jwt alg none", "algorithm confusion", "RS256 to HS256", "kid injection", "jku / jwks / jwk header", "crack the jwt secret", "jwt_tool", "is this bearer token forgeable", "privilege escalation via jwt", "scan this token", "jwt through Burp / reburp". Authorized testing only.
 ---
 
 # jwt-arsenal
@@ -18,7 +18,7 @@ forge, test, re-forge, claim tampering, report.
 |---|---|
 | `scripts/jwt_payloads.py` | Generator: one JWT becomes every payload (`payloads.txt` for Burp Intruder + `payloads.json`). |
 | `scripts/jwt_scan.py` | Active scanner: fires the payloads at a target, classifies ACCEPT / reject / ESCALATE, names the vulnerable classes. |
-| `scripts/jwt_reburp.py` | Burp bridge over [reburp](references/reburp.md): pull tokens from proxy history, send forged tokens through Burp, OAST for blind tests. |
+| `scripts/jwt_reburp.py` | Optional Burp bridge over [reburp](references/reburp.md): pull tokens from proxy history, send forged tokens through Burp, OAST for blind tests. |
 | `lab/jwt_lab.py` | A vulnerable multi-endpoint JWT server, one app per attack class, plus a `secure` control. |
 | `references/payloads.md` | The human cheat sheet: 14 sections, every payload string, a CVE map. |
 | `references/reburp.md` | What reburp is and the routes this skill uses. |
@@ -38,7 +38,7 @@ lifetime, `aud`, `iss`, `jti`, and any PII in the claims. Find where the token
 travels (Authorization header, cookie, query, body, WebSocket). Hunt the public
 key: `/.well-known/jwks.json`, the OpenID configuration's `jwks_uri`, the TLS cert.
 
-If the traffic is already in Burp, pull tokens straight from history:
+Optional: if the traffic is already in Burp and reburp is loaded, pull tokens from history:
 
 ```bash
 python scripts/jwt_reburp.py pull        # lists JWTs seen in Burp proxy history
@@ -74,9 +74,10 @@ python scripts/jwt_scan.py \
 
 The scanner derives the acceptance oracle from three baseline controls (original,
 tampered + bad signature, no token), fires every payload, and prints a table plus a
-per-class summary. `scan_out/scan_report.json` lists `vulnerable_classes`. Add
-`--via-reburp` to send through Burp so every forged request lands in history and
-Repeater:
+per-class summary. `scan_out/scan_report.json` lists `vulnerable_classes`.
+
+Optional, only when the user works in Burp with reburp loaded: add `--via-reburp` so
+every forged request lands in Burp history. Without reburp it falls back to plain HTTP.
 
 ```bash
 python scripts/jwt_scan.py --token "<JWT>" --url https://target/api/me --via-reburp
@@ -101,9 +102,9 @@ unicode-escape tricks. See `references/payloads.md` section 8.
 
 ### 5. Report
 
-Attach the forged token, the accepted request (hand it to the human in Burp with
-`jwt_reburp.send_to_repeater`), and the impact: account takeover or privilege
-escalation. Keep it tight and evidence-first.
+Attach the forged token, the accepted request (the scan report has it; with reburp
+loaded, `jwt_reburp.send_to_repeater` also opens it in Burp), and the impact: account
+takeover or privilege escalation. Keep it tight and evidence-first.
 
 ## The attack classes
 
